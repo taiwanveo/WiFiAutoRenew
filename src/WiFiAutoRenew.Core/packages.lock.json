@@ -8,12 +8,19 @@
         "resolved": "1.11.3",
         "contentHash": "VTXXf7DLTrve51pM1oXc6FyzDc+vR5mQdbQnbDV5KWiO/QzwbdwSrCSdm6TajLH4eSvIb9ss86i/tbBEH9aZcw=="
       },
+      "Microsoft.NET.ILLink.Tasks": {
+        "type": "Direct",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "Q9Ipt6b/cL2Kf6bxu432xjUUccvzBcsUq/4Ki8a+ZcDvs2Vz4U4jmVzt/iOKfFooEXmiLS4NQPgp/GmOny8y/Q=="
+      },
       "System.Security.Cryptography.ProtectedData": {
         "type": "Direct",
         "requested": "[10.0.*, )",
         "resolved": "10.0.16",
         "contentHash": "OQ//5KAkMYVd4qboo5sUKfYZW+BDprAgx7wzLNBkNXB1+hmh8u0GIglDwakZ2rEDUHpczbIipqlIfNscAPV2tw=="
       }
-    }
+    },
+    "net10.0-windows7.0/win-x64": {}
   }
 }

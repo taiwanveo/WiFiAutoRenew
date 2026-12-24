@@ -112,6 +112,7 @@ public class AuthenticationTests
 
     [Theory]
     [InlineData("帳號或密碼錯誤", ErrorCode.CredentialsRejected)]
+    [InlineData("Sorry, your password is incorrect.", ErrorCode.CredentialsRejected)]
     [InlineData("Too many sessions", ErrorCode.LoginRejected)]
     public async Task Rejection_reason_is_classified(string message, ErrorCode expected)
     {

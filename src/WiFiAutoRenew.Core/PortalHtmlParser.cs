@@ -1,7 +1,6 @@
 using System.Text.RegularExpressions;
 using AngleSharp.Dom;
 using AngleSharp.Html.Dom;
-using AngleSharp.Html.Parser;
 using WiFiAutoRenew.Core.Models;
 
 namespace WiFiAutoRenew.Core;
@@ -37,12 +36,13 @@ public static partial class PortalHtmlParser
     private const string VlanField = "vlan_id";
 
     public static bool ContainsLoginForm(string html) =>
-        html.Contains("<form", StringComparison.OrdinalIgnoreCase) && FindLoginForm(Parse(html)) is not null;
+        html.Contains("<form", StringComparison.OrdinalIgnoreCase) && FindLoginForm(new FormOwnership(html)) is not null;
 
     public static FormParseResult ParseLoginForm(string html, Uri pageUri)
     {
-        var document = Parse(html);
-        if (FindLoginForm(document) is not { } form)
+        var ownership = new FormOwnership(html);
+        var document = ownership.Document;
+        if (FindLoginForm(ownership) is not { } form)
         {
             return FormParseResult.Fail(ErrorCode.LoginPageFormatChanged, "login form not found");
         }
@@ -52,7 +52,8 @@ public static partial class PortalHtmlParser
             return FormParseResult.Fail(ErrorCode.LoginPageFormatChanged, "form method is not POST");
         }
 
-        if (FindExtraVerification(document, form) is { } challenge)
+        var elements = ownership.ElementsOf(form);
+        if (FindExtraVerification(document, elements) is { } challenge)
         {
             return FormParseResult.Fail(ErrorCode.AdditionalVerificationRequired, challenge);
         }
@@ -69,9 +70,9 @@ public static partial class PortalHtmlParser
         var script = JavaScriptText.StripComments(string.Join('\n',
             document.QuerySelectorAll("script:not([src])").Select(s => s.TextContent)));
         var warnings = new List<string>();
-        var fields = CollectFields(form, script, warnings);
+        var fields = CollectFields(elements, script, warnings);
 
-        if (ResolveVlanId(form, script) is not { } vlanId)
+        if (ResolveVlanId(elements, script) is not { } vlanId)
         {
             return FormParseResult.Fail(ErrorCode.VlanIdUnresolved, "effective vlan_id could not be determined");
         }
@@ -81,23 +82,25 @@ public static partial class PortalHtmlParser
             new LoginForm(action, fields, UsernameField, PasswordField, vlanId, warnings), ErrorCode.None, "");
     }
 
-    private static IHtmlDocument Parse(string html) => new HtmlParser().ParseDocument(html);
-
-    private static IHtmlFormElement? FindLoginForm(IHtmlDocument document)
+    private static IHtmlFormElement? FindLoginForm(FormOwnership ownership)
     {
-        var candidates = document.Forms.Where(f => HasInput(f, UsernameField) && HasInput(f, PasswordField)).ToArray();
+        var candidates = ownership.Document.Forms.Where(f =>
+        {
+            var elements = ownership.ElementsOf(f);
+            return HasInput(elements, UsernameField) && HasInput(elements, PasswordField);
+        }).ToArray();
         return candidates.FirstOrDefault(f => f.Id == "Enter" || f.GetAttribute("name") == "Enter")
             ?? (candidates.Length == 1 ? candidates[0] : null);
     }
 
-    private static bool HasInput(IHtmlFormElement form, string name) =>
-        form.Elements.OfType<IHtmlInputElement>().Any(i => i.Name == name && i.Type != "hidden");
+    private static bool HasInput(IReadOnlyList<IElement> elements, string name) =>
+        elements.OfType<IHtmlInputElement>().Any(i => i.Name == name && i.Type != "hidden");
 
     /// <summary>依瀏覽器規則收集會被送出的欄位；form.submit() 不會帶出按鈕。</summary>
-    private static List<KeyValuePair<string, string>> CollectFields(IHtmlFormElement form, string script, List<string> warnings)
+    private static List<KeyValuePair<string, string>> CollectFields(IReadOnlyList<IElement> elements, string script, List<string> warnings)
     {
         var fields = new List<KeyValuePair<string, string>>();
-        foreach (var element in form.Elements)
+        foreach (var element in elements)
         {
             var name = element.GetAttribute("name");
             if (string.IsNullOrEmpty(name) || element.HasAttribute("disabled"))
@@ -154,9 +157,9 @@ public static partial class PortalHtmlParser
     }
 
     /// <summary>JavaScript 的設定值優先於 HTML 初始值；0、缺漏或互相矛盾都視為無法解析。</summary>
-    private static string? ResolveVlanId(IHtmlFormElement form, string script)
+    private static string? ResolveVlanId(IReadOnlyList<IElement> elements, string script)
     {
-        var input = form.Elements.OfType<IHtmlInputElement>().FirstOrDefault(i => i.Name == VlanField);
+        var input = elements.OfType<IHtmlInputElement>().FirstOrDefault(i => i.Name == VlanField);
         if (input is null)
         {
             return null;
@@ -177,21 +180,26 @@ public static partial class PortalHtmlParser
         return int.TryParse(value, out var id) && id is > 0 and <= 4094 ? value : null;
     }
 
-    private static string? FindExtraVerification(IHtmlDocument document, IHtmlFormElement form)
+    private static string? FindExtraVerification(IHtmlDocument document, IReadOnlyList<IElement> elements)
     {
         if (document.Scripts.Any(s => ChallengeScript().IsMatch(s.Source ?? "")))
         {
             return "challenge script present";
         }
 
-        if (form.QuerySelectorAll("img, iframe, canvas, div")
+        if (elements.Where(e => e.LocalName is "img" or "iframe" or "canvas" or "div")
             .Any(e => ChallengeName().IsMatch($"{e.Id} {e.ClassName} {e.GetAttribute("src")}")))
         {
             return "challenge widget present";
         }
 
-        foreach (var element in form.Elements)
+        foreach (var element in elements)
         {
+            if (element is not (IHtmlInputElement or IHtmlSelectElement or IHtmlTextAreaElement))
+            {
+                continue;
+            }
+
             var name = element.GetAttribute("name") ?? element.Id ?? "";
             if (ChallengeName().IsMatch(name))
             {

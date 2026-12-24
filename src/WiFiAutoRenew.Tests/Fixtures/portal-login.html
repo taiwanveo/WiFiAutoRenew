@@ -1,0 +1,213 @@
+
+<SCRIPT LANGUAGE="JavaScript">
+    var company_name = "Edgecore";
+    var copyright = "";
+    var msg = "";
+</SCRIPT>
+
+<script type="text/javascript">
+var hostname = 'gateway.example.com';
+var preOpenURL = true;
+var wg_url = new Array();
+var user_agent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0';
+var NREnable = '';
+var vlan_id = '3';
+var sz_id = 1;
+var pop_win = 'Disabled';
+var with_sms_auth='1';
+var freeAuth = '0';
+var custom_num = '0';
+var otpAuth = '0';
+var microsoft365Auth = '0';
+var wg_num = 0;
+var payment_gateway_type = "Disabled";
+</script>
+<html>
+<head>
+<META http-equiv="expires" content="Sat, 1 Jan 2000 00:00:00 GMT">
+<META http-equiv="Pragma" content="no-cache">
+<SCRIPT type="text/javascript" src="../include/jquery.js"></SCRIPT>
+<script type="text/javascript" src="../include/codec.js"></script>
+<TITLE>Login</TITLE>
+<STYLE type="text/css">
+<!--
+.style_title, textarea
+    {color: #000000;}
+-->
+</STYLE>
+<SCRIPT type="text/javascript">
+var pham = document.cookie;
+var disableButton=false;
+
+function getCookie(name) {
+    name += "="; // append '=' to name string
+    var i = 0; // index of first name=value pair
+    while (i < pham.length) {
+        var offset = i + name.length; // end of section to compare with name string
+        if (pham.substring(i, offset) == name) { // if string matches
+            var endstr = pham.indexOf(";", offset); // locate end of name=value pair
+            if (endstr == -1) endstr = pham.length;
+                return unescape(pham.substring(offset, endstr));
+            }
+            i = pham.indexOf(" ", i) + 1; // move i to next name=value pair
+            if (i == 0) break; // no more values in cookie string
+    }
+    return null; // cookie not found
+}
+
+function Form_Submit(formID)
+{
+    var nullogin_en = 0;
+    var form, uname;
+    if( formID == 'Enter') {
+        form  = document.getElementById('Enter');
+        uname = jQuery.trim($("#username").val());
+    }
+    else {
+        form  = document.getElementById('nullogin');
+        uname = jQuery.trim($("#nullname").val());
+        nullogin_en = 1;
+    }
+    if(Before_Submit(nullogin_en)){
+        form.submit();
+    }
+}
+
+function Before_Submit(nullogin) {
+
+    var check_name = new RegExp(/[^\w-@.]/);
+    var check_at = new RegExp(/.*@.*@.*/);
+
+    var form = document.getElementById('Enter');
+    if(form.accesscode.value==""){
+        if(form.username.value == "")
+        {
+            alert("Please enter username.");
+            form.username.focus();
+            disableButton=false;
+            return false;
+        }
+        if (check_at.test(form.username.value)){
+            alert("Username only accept one \"@\".");
+            return false;
+        }
+        if(form.password.value == "")
+        {
+            alert("Please enter password.");
+            return false;
+        }
+        if(disableButton==true)
+        {
+            alert("The system is now logging you in, please wait a moment.");
+            return false;
+        }
+    }
+    return true;
+}
+
+$(function() {
+    var id    = base64_decode(getCookie("rememberme_username"));
+    var pwrd  = base64_decode(getCookie("password"));
+    var remem = getCookie("rememberme");
+
+    $("[name='vlan_id']").each(function() {
+        $(this).val(vlan_id);
+    })
+
+    if(remem!="" && remem != null && id!="" && id!=null) {
+        $("#username").val(id);
+    }
+    $('#rememberme').attr('checked', false);
+});
+</SCRIPT>
+</HEAD>
+<body>
+<div align="center">
+    <table width="358" border="0" align="center" cellpadding="0" cellspacing="0">
+        <tr>
+            <td height="161" align="center" valign="middle" background="../images/login_tp1_bg_mid.png">
+                <table width="352" border="0" cellpadding="0" cellspacing="0">
+                    <tr align="center" valign="middle">
+                        <td colspan="3">&nbsp;</td>
+                    </tr>
+
+                    <FORM action="userlogin.shtml" method="post" name="Enter" id="Enter">
+                    <tr>
+                        <td align="right" class="client_login_page_title">Username</td>
+                        <td>&nbsp;</td>
+                        <td align="left"><input name="username" id="username" type='text' class='text_input_login' onKeyPress="return submitenter(this, event);"  /></td>
+                    </tr>
+
+                    <tr>
+                        <td align="right" class="client_login_page_title">Password</td>
+                        <td>&nbsp;</td>
+                        <td align="left"><input name="password" id="password" type='password' class='text_input_login' onKeyPress="return submitenter(this, event);"  /></td>
+                    </tr>
+                    <tr id="Acccode" name="Acccode" style="display:none;">
+                        <td align="right" class="client_login_page_title">Access code</td>
+                        <td width="2">&nbsp;</td>
+                        <td align="left"><input size="50" maxlength="50" name="accesscode" id="accesscode" type='password' class='text_input_login' onKeyPress="return submitenter('', event);" size=1 /></td>
+                    </tr>
+                    <tr>
+                        <td align="right" style="padding-right:32px;">
+                            <div class="fwrapper">
+                                <a href="#" onclick="Form_Submit('Enter');" class="btn gray"><span>登入</span></a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr align="center" style="display:none;">
+                        <td colspan="3">
+                            <INPUT type="checkbox" name="rememberme" id="rememberme">
+                            <span class="style_r">Remember Me</span>
+                        </td>
+                    </tr>
+                    <INPUT type="hidden" name="vlan_id" id="vlan_id" value="0">
+                    </FORM>
+
+                    <tr id="ulfree" name="ulfree" style="display:none;">
+                        <td colspan="3"  align="center" valign="top">
+                          <FORM action="userlogin.shtml" method="post" name="nullogin" id="nullogin" style="display:none;">
+                            <table border="0" cellpadding="0" cellspacing="0" width="320">
+                              <tr>
+                                <td align="right" valign="middle" width="90" class="client_login_page_title">Email&nbsp;</td>
+                                <td align="left"  width="250">
+                                  <input size="50" maxlength="50" type='text' onKeyPress="return submitenter('nullogin', event);"  name="nullname" id="nullname" class='text_input_login'/>
+                                </td>
+                              </tr>
+                              <SCRIPT LANGUAGE="JavaScript">
+                              for(var i=1 ; i<=custom_num ; i++){
+                                document.write("<tr id='custom_item" + i + "' style='display:none;'>" +
+                                 "<td align='left'  width='250'><input size='50' type='text' onKeyPress='return submitenter(\"nullogin\", event);'  name='custom" + i + "' id='custom" + i + "'/></td></tr>"
+                                );
+                              }
+                              </SCRIPT>
+                            </table>
+                          </FORM>
+                          <div id="otp_login_btn_group" style="display:none;">
+                             <span class="otp_signin_wrap">
+                               <div class="otp_customBtn" id="otp_signin">
+                                   <span class="otp_buttonText" onClick="javascript:window.location.href='login_otp.shtml'">Access by One Time Password</span>
+                               </div>
+                             </span>
+                          </div>
+                          <div id="microsoft365_login_btn_group" style="display:none;">
+                               <div class="otp_customBtn" id="otp_signin">
+                                   <span class="otp_buttonText" onClick="javascript:window.location.href='login_microsoft365.shtml'">Microsoft 365</span>
+                               </div>
+                          </div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+    <div class="style_text">
+    <script type="text/javascript">
+        if (typeof NREnable !== "undefined" && NREnable == "1") {
+            document.write("<a href='../loginpages/login.shtml?nr=1'>Buy Accounts<a>");
+        }
+    </script>
+    </div>
+</div>
+</body>
+</html>

@@ -136,6 +136,6 @@ public sealed partial class AuthenticationService(CaptivePortalDetector detector
         return false;
     }
 
-    [GeneratedRegex(@"(?:invalid|incorrect|wrong|bad)\s+(?:user\s*name|username|user|account|password|credentials?|login)|authentication\s+(?:has\s+)?failed|access[-\s]reject|(?:密碼|帳號)[^<>。]{0,8}(?:錯誤|不正確|無效)|(?:認證|驗證|登入)失敗", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"(?:invalid|incorrect|wrong|bad)\s+(?:user\s*name|username|user|account|password|credentials?|login)|(?:user\s*name|password|credentials?)\s+(?:is|are|was|were)\s+(?:invalid|incorrect|wrong|not\s+(?:correct|valid))|authentication\s+(?:has\s+)?failed|access[-\s]reject|(?:密碼|帳號)[^<>。]{0,8}(?:錯誤|不正確|無效)|(?:認證|驗證|登入)失敗", RegexOptions.IgnoreCase)]
     private static partial Regex CredentialError();
 }

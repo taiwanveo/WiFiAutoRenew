@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 
 namespace WiFiAutoRenew.PortalSimulator;
 
-/// <summary>模擬入口的行為開關。頁面結構依規格書第 2 節重建，不是正式入口的原始 HTML。</summary>
+/// <summary>模擬入口的行為開關。登入頁沿用正式入口的結構（表單包在表格列之間）；成功頁仍是依規格重建。</summary>
 public sealed class PortalScenario
 {
     public string Username { get; set; } = "demo";
@@ -130,27 +130,31 @@ public sealed class SimulatedPortal : IAsyncDisposable
         context.Response.Cookies.Append(CookieName, sid);
         context.Response.ContentType = "text/html; charset=utf-8";
         var vlanScript = Scenario.EmitVlanScript
-            ? $"// var vlan_id = '99';\n      var vlan_id = '{Scenario.VlanId}';\n      document.forms['Enter'].vlan_id.value = vlan_id;"
+            ? $"// var vlan_id = '99';\n      var vlan_id = '{Scenario.VlanId}';\n      $(function() {{ $(\"[name='vlan_id']\").each(function() {{ $(this).val(vlan_id); }}) }});"
             : "";
         var extra = Scenario.ExtraHiddenField is { } name ? $"<input type=\"hidden\" name=\"{name}\" value=\"extra-{name}\">" : "";
         var captcha = Scenario.RequireCaptcha ? "<img src=\"captcha.png\"><input type=\"text\" name=\"captcha\">" : "";
         var form = Scenario.RemoveLoginForm
             ? "<p>Please use the new sign-in portal.</p>"
             : $"""
-              <form id="Enter" name="Enter" method="POST" action="{Scenario.FormAction}">
-                <input type="text" name="username" id="username">
-                <input type="password" name="password" id="password">
-                <input type="hidden" name="vlan_id" value="0">
-                <input type="password" name="accesscode" value="">
-                <input type="checkbox" name="rememberme" value="1">
-                {extra}{captcha}
-                <input type="button" name="button" value="Login" onclick="Form_Submit('Enter')">
-              </form>
+              <table>
+                <FORM action="{Scenario.FormAction}" method="post" name="Enter" id="Enter">
+                <tr><td>Username</td><td><input name="username" id="username" type='text' /></td></tr>
+                <tr><td>Password</td><td><input name="password" id="password" type='password' /></td></tr>
+                <tr style="display:none;"><td>Access code</td><td><input name="accesscode" id="accesscode" type='password' /></td></tr>
+                <tr><td colspan="2">{captcha}<a href="#" onclick="Form_Submit('Enter');">Login</a></td></tr>
+                <tr style="display:none;"><td colspan="2"><INPUT type="checkbox" name="rememberme" id="rememberme"></td></tr>
+                {extra}<INPUT type="hidden" name="vlan_id" id="vlan_id" value="0">
+                </FORM>
+                <tr style="display:none;"><td colspan="2">
+                  <FORM action="userlogin.shtml" method="post" name="nullogin" id="nullogin"><input type='text' name="nullname"></FORM>
+                </td></tr>
+              </table>
               """;
         await context.Response.WriteAsync($$"""
             <!DOCTYPE html>
             <html><head><title>Login</title></head><body>
-            <p class="error">{{WebUtility.HtmlEncode(message ?? "")}}</p>
+            <script>var msg = "{{WebUtility.HtmlEncode(message ?? "")}}";</script>
             {{form}}
             <script>
               {{vlanScript}}

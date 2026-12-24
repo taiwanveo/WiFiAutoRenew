@@ -14,4 +14,7 @@
     <ProjectReference Include="..\WiFiAutoRenew.Core\WiFiAutoRenew.Core.csproj" />
     <ProjectReference Include="..\WiFiAutoRenew.PortalSimulator\WiFiAutoRenew.PortalSimulator.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="Fixtures\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
