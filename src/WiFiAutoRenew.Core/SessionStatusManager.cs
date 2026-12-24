@@ -73,8 +73,7 @@ public static partial class SessionStatusManager
     private static string? ReadValue(string html, string name)
     {
         var document = new HtmlParser().ParseDocument(html);
-        var script = JavaScriptText.StripComments(string.Join('\n',
-            document.QuerySelectorAll("script:not([src])").Select(s => s.TextContent)));
+        var script = JavaScriptText.InlineScripts(document);
         if (JavaScriptText.LiteralAssignments(script, name).FirstOrDefault(v => v.Length > 0) is { } assigned)
         {
             return assigned;

@@ -84,7 +84,7 @@ public class AuthenticationTests
         Assert.Equal("", sent.Fields["accesscode"]);
         Assert.False(sent.Fields.ContainsKey("rememberme"));
         Assert.Contains("Authentication Successful", h.Log.All);
-        Assert.DoesNotContain(h.Portal.Requests, r => r.Contains("logout"));
+        Assert.DoesNotContain(h.Portal.Requests, r => r.Contains("logo"));
         AssertNoSecrets(h);
     }
 

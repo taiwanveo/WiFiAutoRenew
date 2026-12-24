@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 
 namespace WiFiAutoRenew.PortalSimulator;
 
-/// <summary>模擬入口的行為開關。登入頁沿用正式入口的結構（表單包在表格列之間）；成功頁仍是依規格重建。</summary>
+/// <summary>模擬入口的行為開關。登入頁與成功頁沿用正式入口的結構，包含成功頁會帶出明文密碼的特性。</summary>
 public sealed class PortalScenario
 {
     public string Username { get; set; } = "demo";
@@ -88,13 +88,13 @@ public sealed class SimulatedPortal : IAsyncDisposable
             case "/success.txt":
                 await ProbeAsync(context, "success\n");
                 break;
-            case "/loginpages/popup1.shtml":
+            case "/loginpages/login.shtml":
                 await LoginPageAsync(context, message: null);
                 break;
             case "/loginpages/userlogin.shtml" when HttpMethods.IsPost(context.Request.Method):
                 await SubmitAsync(context);
                 break;
-            case "/loginpages/success.shtml":
+            case "/loginpages/popup1.shtml":
                 await SuccessPageAsync(context);
                 break;
             default:
@@ -117,7 +117,7 @@ public sealed class SimulatedPortal : IAsyncDisposable
         {
             var token = Guid.NewGuid().ToString("N");
             context.Response.Redirect(
-                $"{Scenario.PortalOrigin}/loginpages/popup1.shtml?next=http%3A%2F%2Fexample.com%2F&uid=u-{token}&original_uid=u-{token}"
+                $"{Scenario.PortalOrigin}/loginpages/login.shtml?next=http%3A%2F%2Fexample.com%2F&uid=u-{token}&original_uid=u-{token}"
                 + $"&utype=RADIUS&se_enc={token}&ip=192.0.2.15&umac=00:00:5e:00:53:01&sessionlength={Scenario.SessionSeconds}"
                 + $"&loginvalue={token}&initplm=0&split_tunnel=0");
         }
@@ -210,24 +210,31 @@ public sealed class SimulatedPortal : IAsyncDisposable
             Authenticate();
         }
 
-        context.Response.Redirect($"/loginpages/success.shtml?sessionlength={Scenario.SessionSeconds}");
+        context.Response.Redirect($"/loginpages/popup1.shtml?sessionlength={Scenario.SessionSeconds}");
     }
 
     private async Task SuccessPageAsync(HttpContext context)
     {
+        var now = DateTime.Now;
         context.Response.ContentType = "text/html; charset=utf-8";
         await context.Response.WriteAsync($$"""
             <!DOCTYPE html>
-            <html><head><title>Success</title></head><body>
-            <p>You are now logged in.</p><span id="timestring"></span>
-            <a href="logout.shtml">Logout</a>
-            <script>
-              var sessionlength = '{{Scenario.SessionSeconds}}';
-              var sessiontime = '0';
-              var time_leftcount = {{Scenario.SessionSeconds}};
-              var expiretime = '{{DateTimeOffset.UtcNow.AddSeconds(Scenario.SessionSeconds).ToUnixTimeSeconds()}}';
-              function logout() { location.href = 'logout.shtml'; }
-            </script>
+            <html><head><title>Login Successfully</title><script language="javascript">
+            var loginvalue = "token-loginvalue";
+            var timestring = "{{now:yyyy-MM-dd HH:mm}}";
+            var sessiontime = "{{Scenario.SessionSeconds}}";
+            var uid = "{{Scenario.Username}}@.";
+            var umac = "00:00:5E:00:53:01";
+            var upassword = "{{Scenario.Password}}";
+            var sessionlength = "{{Scenario.SessionSeconds}}";
+            var expiretime =  "{{now.AddSeconds(Scenario.SessionSeconds):yyyy-MM-dd HH:mm}}";
+            var time_leftcount = "{{Scenario.SessionSeconds}}";
+            function logoff() {
+              if (split_tunnel == 1) window.location.assign("http://1.1.1.1");
+              else window.location.href = './logoff.shtml?uid=' + uid;
+            }
+            </script></head><body>
+            <a href="#" onclick="logoff();">Logout</a>
             </body></html>
             """);
     }

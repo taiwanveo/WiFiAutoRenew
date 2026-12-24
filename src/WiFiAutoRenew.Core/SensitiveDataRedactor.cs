@@ -39,7 +39,7 @@ public sealed partial class SensitiveDataRedactor
     [GeneratedRegex(@"\b(set-cookie|cookie|authorization)\s*:\s*[^\r\n]*", RegexOptions.IgnoreCase)]
     private static partial Regex CookieHeader();
 
-    [GeneratedRegex(@"\b(password|passwd|pwd|username|accesscode|next|uid|original_uid|se_enc|loginvalue|umac|ip|token|session(?:id)?)\s*[=:]\s*[^\s&;,]+", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"\b(u?password|passwd|pwd|username|unicodeusername|uname|accesscode|next|next_url|uid|original_uid|se_enc|loginvalue|umac|ip|token|session(?:id)?)\s*[=:]\s*[^\s&;,]+", RegexOptions.IgnoreCase)]
     private static partial Regex SensitivePair();
 
     [GeneratedRegex(@"\b[0-9a-f]{2}(?:[:-][0-9a-f]{2}){5}\b", RegexOptions.IgnoreCase)]

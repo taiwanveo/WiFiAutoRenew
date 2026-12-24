@@ -36,7 +36,9 @@ flowchart LR
 
 **拒絕的處理。** 明確指出帳密錯誤時立即停用，並寫入 `state.json`，重新開機後仍有效。原因不明的拒絕每 30 分鐘最多再試一次，累計三次即停用。
 
-**到期時間。** 依序採用 `time_leftcount`、`expiretime`、`sessionlength`。都無法判讀時視為未知，不假設 8 小時。
+**到期時間。** 依序採用 `time_leftcount`、`expiretime`、`sessionlength`。都無法判讀時視為未知，不假設 8 小時。`sessiontime` 是總時長而非已用時間，不參與計算。
+
+**不碰登出網址。** 成功頁的腳本含有 `logoff.shtml` 與 `1.1.1.1`，成功頁與任何登出網址都不會被當成導向跟隨。
 
 ## 資料
 

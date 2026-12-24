@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
+using AngleSharp.Dom;
 
 namespace WiFiAutoRenew.Core;
 
@@ -54,6 +55,13 @@ internal static partial class JavaScriptText
 
         return output.ToString();
     }
+
+    /// <summary>
+    /// 取得頁面內嵌腳本並移除註解。每段分開處理：正規表示式常值裡的引號可能讓掃描器誤判，
+    /// 影響不能擴散到其他腳本。
+    /// </summary>
+    public static string InlineScripts(IDocument document) =>
+        string.Join('\n', document.QuerySelectorAll("script:not([src])").Select(s => StripComments(s.TextContent)));
 
     public static string StripHtmlComments(string html) => HtmlComment().Replace(html, " ");
 

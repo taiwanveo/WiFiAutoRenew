@@ -1,0 +1,122 @@
+<!-- Do Not store following lines and variables before -->
+<!-- [User Login Information Variables] -->
+<script language="javascript">
+// [generic]
+var loginvalue = "TOKEN-LOGINVALUE";
+var nowtime = "";
+var timestring = "2026-12-24 08:08";
+var sessiontime = "28800";
+var unicodeusername = "sample-user";
+var multi_user = "";
+var online_users = "6";
+var timestamp = "0";
+var uid = "sample-user@.";
+var utype = "RADIUS";
+var umac = "00:00:5E:00:53:01";
+var upassword = "sample-pass";
+var msg = "";
+var sessionlength = "28800";
+var byteamount = "0";
+var chargetype = "TIME";
+var flogout = "1";
+var reminder_time = "0";
+var time_reminder_enable = 0;
+var time_reminder_value = 300;
+var refresh_time = 600;
+var cutoff_timeout = "";
+var expiretime =  "2026-12-24 16:08";
+
+// [popup11]
+var rmsg = "";
+var leftcount = "";
+var next_url = "TOKEN-NEXTURL";
+var time_leftcount = "28800";
+var volume_leftcount = "0";
+var initplm = "";</script>
+<script language="javascript">
+var hostname = 'gateway.example.com';
+var pop_win = 'Disabled';
+var uname = 'sample-user@.';
+var preOpenURL = true;
+</script>
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta http-equiv="expires" content="Sat, 1 Jan 2000 00:00:00 GMT">
+<title>Login Successfully</title>
+<script type="text/javascript">
+var initWindow = "1";
+var count_time = 0;
+
+function countdown(now)
+{
+    count_time = now;
+}
+
+function logoff() {
+
+  if( window.confirm('Are you sure you want to log out?') )
+  {
+    initWindow = "0";
+    flogout = "0";
+    uid=escape(uid);
+    if(split_tunnel == 1)
+        window.location.assign("http://1.1.1.1");
+    else
+        window.location.href = './logoff.shtml?uid='+uid;
+  }
+}
+
+function free_account(){
+    var url = window.location.toString();
+    var time_min = Math.floor( time_leftcount / 60 );
+    if ( utype == "RADIUS" )
+    {
+        countdown(time_leftcount);
+    }
+}
+</script>
+</HEAD>
+<body onload="init();">
+<table width="337" height="250" border="0" cellpadding="0" cellspacing="0">
+    <tr>
+        <td><span class="style7">登入成功</span></td>
+    </tr>
+    <tr>
+        <td>
+            <span id="username_span">
+                <SCRIPT LANGUAGE="JavaScript">unicodeusername=unicodeusername.replace(/\\\\/g,"\\"); unicodeusername=unicodeusername.replace(/\\\`/g,"\`"); unicodeusername=unicodeusername.replace(/\\\$/g,"\$");unicodeusername=unicodeusername.replace(/\\\"/g,"\""); document.write(unicodeusername);</SCRIPT>
+            </span>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <input name="rfd" id="rfd" readonly="readonly" style="width:30px;" type="text">
+            <input name="rfh" id="rfh" readonly="readonly" style="width:30px;" type="text">
+            <input name="rfm" id="rfm" readonly="readonly" style="width:30px;" type="text">
+            <SCRIPT type="text/JavaScript">
+                if (utype == "RADIUS")
+                {
+                    if(time_leftcount > 0) rec_table.style.display = "";
+                }
+            </SCRIPT>
+            <a href="#" onclick="logoff();" class="btn gray"><span>Logout</span></a>
+        </td>
+    </tr>
+</table>
+</body>
+<script language="javascript">
+if (preOpenURL == true && pop_win !="None") {
+    var url = 'http://'+hostname+'/no_cookie_loginpages/'+'entry_portal.shtml?uname='+uname;
+    window.open(url);
+}
+</script>
+</html>
+<script type="text/javascript">
+function renew( url ) {
+  ok = "0";
+  window.location.href = url;
+}
+var ok = "1";
+var key_check = 0;var unlimited = 1;var split_tunnel = 0;
+</script>

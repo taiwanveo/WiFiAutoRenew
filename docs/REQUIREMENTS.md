@@ -14,7 +14,7 @@ Windows 登入後自動啟動並常駐系統列；認證到期時以使用者自
 
 | 項目 | 內容 |
 |---|---|
-| 登入頁 | 規格記為 `popup1.shtml`，但正式頁面內的連結指向 `login.shtml`；程式不依賴路徑 |
+| 登入頁 | 規格記為 `popup1.shtml`，但其參數與成功頁變數相符，應為成功頁；程式不依賴路徑 |
 | 登入方式 | HTML 表單 POST 到相對路徑 `userlogin.shtml`，表單 ID 為 `Enter` |
 | 欄位 | `username`、`password`、`vlan_id`、`accesscode`、`rememberme` |
 | `vlan_id` | 隱藏欄位初始值為 0，實際值由 JavaScript 變數設定 |

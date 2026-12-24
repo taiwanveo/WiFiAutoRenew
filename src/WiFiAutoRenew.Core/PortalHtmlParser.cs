@@ -67,8 +67,7 @@ public static partial class PortalHtmlParser
             return FormParseResult.Fail(ErrorCode.LoginPageFormatChanged, "form action is not usable");
         }
 
-        var script = JavaScriptText.StripComments(string.Join('\n',
-            document.QuerySelectorAll("script:not([src])").Select(s => s.TextContent)));
+        var script = JavaScriptText.InlineScripts(document);
         var warnings = new List<string>();
         var fields = CollectFields(elements, script, warnings);
 

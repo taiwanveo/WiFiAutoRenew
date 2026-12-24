@@ -10,7 +10,8 @@ internal static partial class ClientSideRedirect
 {
     public static Uri? Find(PortalPage page)
     {
-        if (page.StatusCode != 200 || PortalHtmlParser.ContainsLoginForm(page.Body))
+        // 成功頁的腳本含有登出網址，跟隨它會把使用者登出。
+        if (page.StatusCode != 200 || PortalHtmlParser.ContainsLoginForm(page.Body) || SessionStatusManager.LooksLikeSuccessPage(page.Body))
         {
             return null;
         }
@@ -19,14 +20,16 @@ internal static partial class ClientSideRedirect
         var targets = MetaRefresh().Matches(body)
             .Concat(LocationAssignment().Matches(JavaScriptText.StripComments(body)))
             .Select(m => System.Net.WebUtility.HtmlDecode(m.Groups["url"].Value.Trim()))
-            .Where(t => t.Length > 0 && !t.Contains("logout", StringComparison.OrdinalIgnoreCase))
+            .Where(t => t.Length > 0)
             .Distinct(StringComparer.Ordinal)
-            .Take(2)
             .ToArray();
 
-        // 有多個候選目標時無法判斷哪個會執行，不猜測。
-        return targets.Length == 1 && Uri.TryCreate(page.Uri, targets[0], out var uri) && PortalTrust.IsHttp(uri) ? uri : null;
+        // 有多個候選目標時無法判斷哪個會執行，不猜測；提到登出的頁面一律不跟隨。
+        return targets.Length == 1 && !LogOff().IsMatch(targets[0]) && Uri.TryCreate(page.Uri, targets[0], out var uri) && PortalTrust.IsHttp(uri) ? uri : null;
     }
+
+    [GeneratedRegex("log-?(?:off|out)", RegexOptions.IgnoreCase)]
+    private static partial Regex LogOff();
 
     [GeneratedRegex(@"<meta\b[^>]*http-equiv\s*=\s*[""']?refresh\b[^>]*\burl\s*=\s*['""]?(?<url>[^""'>\s]+)", RegexOptions.IgnoreCase)]
     private static partial Regex MetaRefresh();
